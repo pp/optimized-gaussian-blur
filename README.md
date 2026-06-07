@@ -38,7 +38,7 @@ Example:
 
 | Parameter    | Required | Description |
 |-------------|----------|-------------|
-| `input`     | Yes      | Path to the source image (PNG, JPEG, BMP, etc.) |
+| `input`     | Yes      | Path to the source image (PNG, JPEG, BMP, GIF) |
 | `output`    | Yes      | Path for the blurred output image |
 | `filterSize`| No       | Gaussian kernel size: `3`, `5`, `7`, or `9` (default: `5`) |
 

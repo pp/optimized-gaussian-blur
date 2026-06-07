@@ -23,10 +23,18 @@ public class Main {
       long maxWGSize = processor.queryDeviceMaxWorkGroupSize();
 
       BufferedImage inputImage = loadOrGenerateInput(config.getInputPath(), (int) maxWGSize);
-      inputImage = cropToFit(inputImage, (int) maxWGSize);
 
       int width  = inputImage.getWidth();
       int height = inputImage.getHeight();
+
+      if (width > maxWGSize || height > maxWGSize) {
+        System.err.printf(
+          "Error: image dimensions (%dx%d) exceed the device's maximum work-group size (%d).%n" +
+          "Please use an image no larger than %dx%d on this system.%n",
+          width, height, maxWGSize, (int) maxWGSize, (int) maxWGSize
+        );
+        System.exit(1);
+      }
 
       System.out.printf("Input:  %s (%dx%d)%n", config.getInputPath(), width, height);
       System.out.printf("Output: %s%n", config.getOutputPath());
@@ -52,28 +60,13 @@ public class Main {
     if (file.exists()) {
       return ImageUtils.load(path);
     }
-    // Use a non-square size to exercise the width != height requirement
+    // Non-square dimensions to exercise the width != height path
     int w = Math.min(maxSize, 256);
     int h = Math.min(maxSize, 160);
     System.out.printf("Input file not found — generating a %dx%d test image at: %s%n", w, h, path);
     BufferedImage generated = ImageUtils.generateTestImage(w, h);
     ImageUtils.save(generated, path);
     return generated;
-  }
-
-  private static BufferedImage cropToFit(BufferedImage img, int maxWGSize) {
-    int w = img.getWidth();
-    int h = img.getHeight();
-    if (w <= maxWGSize && h <= maxWGSize) {
-      return img;
-    }
-    int newW = Math.min(w, maxWGSize);
-    int newH = Math.min(h, maxWGSize);
-    System.out.printf(
-      "Warning: image (%dx%d) exceeds device work-group limit (%d). Cropping to %dx%d.%n",
-      w, h, maxWGSize, newW, newH
-    );
-    return img.getSubimage(0, 0, newW, newH);
   }
 
   private static int parseFilterSize(String s) {
