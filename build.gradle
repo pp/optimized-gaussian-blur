@@ -1,0 +1,33 @@
+plugins {
+  id 'java'
+  id 'application'
+}
+
+group = 'at.fhtw'
+version = '1.0'
+
+java {
+  toolchain {
+    languageVersion = JavaLanguageVersion.of(25)
+  }
+}
+
+application {
+  mainClass = 'at.fhtw.Main'
+  applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
+}
+
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  implementation 'org.jocl:jocl:2.0.6'
+}
+
+tasks.register('examples', JavaExec) {
+  classpath = sourceSets.main.runtimeClasspath
+  mainClass = 'at.fhtw.Main'
+  jvmArgs = ['--enable-native-access=ALL-UNNAMED']
+  args = ['images/input.png', 'images/output.png', '5']
+}
